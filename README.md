@@ -41,8 +41,11 @@ Available `instance_size` values: `small`, `medium`, `large`, `xlarge`
 ## Run locally
 
 ```bash
+pip install -r requirements.txt
 python3 app.py
 ```
+
+This starts Flask's development server. The Docker image runs Gunicorn as a non-root user.
 
 ## Run with Docker
 
@@ -54,7 +57,7 @@ docker run --rm -p 5000:5000 greenops-cost-estimator:v0.1.0
 ## Tests
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 pytest -v
 ```
 
