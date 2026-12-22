@@ -1,3 +1,5 @@
+import math
+
 from flask import Flask, jsonify, request
 from regions_data import REGIONS, INSTANCE_MULTIPLIERS, INSTANCE_POWER_WATTS
 
@@ -21,11 +23,11 @@ def regions():
 def estimate():
     data = request.get_json(silent=True)
 
-    if not data:
+    if not isinstance(data, dict) or not data:
         return jsonify({"error": "Request body must be valid JSON"}), 400
 
-    region_id = data.get("region")
-    instance_size = data.get("instance_size")
+    region_id = str(data.get("region"))
+    instance_size = str(data.get("instance_size"))
     hours = data.get("hours")
 
     if region_id not in REGIONS:
@@ -40,7 +42,8 @@ def estimate():
             "available_sizes": list(INSTANCE_MULTIPLIERS.keys())
         }), 400
 
-    if not isinstance(hours, (int, float)) or hours <= 0:
+    if (isinstance(hours, bool) or not isinstance(hours, (int, float))
+            or not math.isfinite(hours) or hours <= 0):
         return jsonify({"error": "hours must be a positive number"}), 400
 
     region = REGIONS[region_id]

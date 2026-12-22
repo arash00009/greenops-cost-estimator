@@ -84,3 +84,26 @@ def test_estimate_low_carbon_region_beats_high_carbon(client):
     }).get_json()
 
     assert stockholm["estimated_carbon_grams_co2"] < frankfurt["estimated_carbon_grams_co2"]
+
+
+@pytest.mark.parametrize("hours", [0, -1, True, "10", None, float("nan"), float("inf")])
+def test_estimate_rejects_bad_hours(client, hours):
+    response = client.post("/estimate", json={
+        "region": "eu-north-1",
+        "instance_size": "medium",
+        "hours": hours
+    })
+    assert response.status_code == 400
+
+
+def test_estimate_body_must_be_object(client):
+    assert client.post("/estimate", json=["eu-north-1"]).status_code == 400
+
+
+def test_estimate_wrong_region_type(client):
+    response = client.post("/estimate", json={
+        "region": ["x"],
+        "instance_size": "medium",
+        "hours": 1
+    })
+    assert response.status_code == 400
